@@ -1230,6 +1230,124 @@ function isMaintenance(mod) {
 // Notice shown on every audio mod (live ones only), above the Installation guide link
 const AUDIO_NOTICE = "Rename the file for your plane \u2192 check the tutorial";
 
+/* ================================================================
+   QUICK GUIDE: HOW TO ADD OR UPDATE A MOD (only you see this, it is not shown on the website)
+
+   ADD A NEW MOD
+   1. Copy one of the templates below.
+   2. Paste it inside the list (const mods = [ ... ]), right before the first
+      mod that has  comingSoon: true  (or anywhere, the site sorts by date).
+   3. Change the name, picture names, date, description and links.
+   4. Every { ... } block must end with a comma, except the very last one in the list.
+   5. Upload the new index.html, the pictures and the mod files to GitHub.
+      File names must match exactly what is written here (capital letters count,
+      no spaces, no "(1)").
+
+   UPDATE AN EXISTING MOD
+   Change  updated  to today's date (YEAR-MONTH-DAY), raise  version  (1.0 to 1.1),
+   and change the links or pictures if needed.
+
+   RELEASE A COMING SOON MOD
+   Remove  comingSoon: true  and  status: "..."  from it, then add  updated, version
+   and the download  links.
+
+   REMOVE A MOD
+   Delete its whole { ... } block.
+
+   NOTES
+   - Pictures: one main  image  is enough. For a gallery add  images: ["a.jpg", "b.jpg"].
+   - Sceneries need  maintenance: false  or the download buttons stay greyed out.
+   - Google Drive links go straight into  url: "..."  (they open in a new tab).
+   - Files uploaded to GitHub use just the file name, like  url: "my_mod.zip".
+   - No picture yet? Use  image: "no-images.png".
+   - Do not change SITE_VERSION unless you change the design or something big.
+
+   ------------------------- TEMPLATES (copy from here) -------------------------
+
+   LIVERY (mobile + PC)
+  {
+    name: "Airline Aircraft",
+    category: "Liveries",
+    image: "name-1.jpg",
+    images: ["name-1.jpg", "name-2.jpg"],
+    updated: "2026-12-11",
+    version: "1.0",
+    description: "Airline Aircraft livery for Aerofly FS. Free!\nThe .tme file is for mobile and the .zip file is for PC.",
+    links: [
+      { label: "Download for Mobile (.tme)", url: "file_mobile.tme" },
+      { label: "Download for PC (.zip)", url: "file_pc.zip" }
+    ]
+  },
+
+   SCENERY (Google Drive links, mobile + PC)
+  {
+    name: "City Scenery",
+    category: "Scenery",
+    maintenance: false,
+    image: "city-scenery.jpg",
+    updated: "2026-12-11",
+    version: "1.0",
+    description: "Photo scenery of City, Country for Aerofly FS. Free!\nThe .tme file is for mobile and the .zip file is for PC.",
+    links: [
+      { label: "Download for Mobile (.tme)", url: "https://drive.google.com/..." },
+      { label: "Download for PC (.zip)", url: "https://drive.google.com/..." }
+    ]
+  },
+
+   PUSHBACK SLOTS
+  {
+    name: "City Airport Pushback Slots",
+    category: "Pushback slots",
+    image: "city-airport.jpg",
+    updated: "2026-12-11",
+    version: "1.0",
+    description: "Pushback slots add-on for City Airport (ICAO / IATA) in Aerofly FS. Gates are numbered like in real life!",
+    links: [
+      { label: "Download for Mobile (.tme)", url: "city_pushback.tme" },
+      { label: "Download for Aerofly FS 4 (.zip)", url: "city_pushback.zip" }
+    ]
+  },
+
+   AUDIO (the rename notice and the Installation guide link are added automatically)
+  {
+    name: "Audio Name",
+    category: "Audio",
+    image: "audio.png",
+    iconCover: true,
+    updated: "2026-12-11",
+    version: "1.0",
+    description: "What the sound is, for Aerofly.\nWorks on both Aerofly mobile and PC.\nPut the downloaded file in Zk Mods folder for the plane you want for ex: A321",
+    links: [
+      { label: "Download for Mobile & PC (.tsb)", url: "audio_file.tsb" }
+    ]
+  },
+
+   COMING SOON (status can be "In progress", "Delayed", or leave the line out)
+  {
+    name: "Airline Aircraft",
+    category: "Liveries",
+    comingSoon: true,
+    status: "In progress",
+    image: "coming_soon.jpg",
+    description: "Airline Aircraft livery for Aerofly FS. In progress!",
+    links: []
+  },
+
+   PAID MOD (gold button)
+  {
+    name: "(Paid Livery) Name",
+    category: "Liveries",
+    image: "name.jpg",
+    price: "\u20ac1.99",
+    updated: "2026-12-11",
+    version: "1.0",
+    description: "Description here.",
+    links: [
+      { label: "Go to shop", url: "https://...", paid: true }
+    ]
+  },
+   ================================================================ */
+
 const mods = [
   {
     name: "Helsinki Airport Parking Slots",
