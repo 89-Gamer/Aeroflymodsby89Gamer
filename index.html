@@ -999,6 +999,8 @@
   .guide-link { color: #a4f5e1; text-shadow: 0 0 14px rgba(var(--aur-mint), 0.55); }
   .soon-badge { border-color: rgba(var(--aur-mint), 0.55); }
   .soon-note { border-color: rgba(var(--aur-mint), 0.5); background: rgba(var(--aur-mint), 0.08); }
+  .soon-badge.delayed { color: #f0c46a; border-color: rgba(240, 196, 106, 0.65); }
+  .soon-note.delayed { color: #f0c46a; border-color: rgba(240, 196, 106, 0.6); background: rgba(240, 196, 106, 0.08); }
   .item.soon { border-style: solid; }
   .icon-cover { filter: invert(1) drop-shadow(0 0 18px rgba(var(--aur-mint), 0.45)); }
   .group-title { font-weight: 500; border-bottom: 0; padding-bottom: 12px; position: relative; }
@@ -1183,6 +1185,8 @@
    image:    the picture file you uploaded to GitHub (exact file name)
    price:    optional. For paid mods, like "€1.99". Leave this line out for free mods.
    version:  the mod's version, like "1.0". Change it when you release an update.
+   status:   optional, for coming soon mods. Shown on the badge instead of "Coming soon",
+             like  status: "In progress"  or  status: "Delayed"  (Delayed turns gold).
    comingSoon: add  comingSoon: true  for a mod that isn't out yet. It only shows
              under "Coming Soon" (no download buttons). Remove that line when it's released.
    images:   optional. A list of pictures for the pop-up, like ["a.jpg", "b.jpg"].
@@ -1229,13 +1233,13 @@ const mods = [
     name: "Helsinki Airport Parking Slots",
     category: "Pushback slots",
     image: "helsinki-airport-2.jpg",
-    updated: "2026-11-01",
-    version: "1.5",
+    updated: "2026-11-15",
+    version: "1.1",
     description: "Parking slots add-on for Helsinki Airport (EFHK / HEL) in Aerofly FS. Gates are numbered like in real life!",
-    notice: "Update: Added cargo slots and ATC tower.",
+    notice: "I added cargo pushback slots.",
     links: [
-      { label: "Download for Mobile (.tme)", url: "helsinki_pushback_new.tme" },
-      { label: "Download for Aerofly FS 4 (.zip)", url: "helsinki_pushback_new.zip" }
+      { label: "Download for Mobile (.tme)", url: "helsinki_pushback.tme" },
+      { label: "Download for Aerofly FS 4 (.zip)", url: "helsinki_pushback.zip" }
     ]
   },
   {
@@ -1625,43 +1629,50 @@ const mods = [
     ]
   },
   {
+    name: "Jeddah Airport Pushback Slots",
+    category: "Pushback slots",
+    image: "jdh1.jpg",
+    updated: "2026-12-11",
+    version: "1.0",
+    description: "Pushback slots add-on for King Abdulaziz International Airport, Jeddah (OEJN / JED) in Aerofly FS.\nAlmost all gates are named and based on the real gate names, but they are not guaranteed to be 100% the same as in real life.",
+    links: [
+      { label: "Download for Mobile (.tme)", url: "jeddah_pushback.tme" },
+      { label: "Download for Aerofly FS 4 (.zip)", url: "jeddah_pushback.zip" }
+    ]
+  },
+  {
     name: "Airbus A350 Turkish Airlines",
     category: "Liveries",
     comingSoon: true,
+    status: "In progress",
     image: "turkish-a350.jpg",
-    description: "Airbus A350 Turkish Airlines for Aerofly FS. Coming soon!",
+    description: "Airbus A350 Turkish Airlines for Aerofly FS. In progress!",
+    links: []
+  },
+  {
+    name: "Syrianair B737",
+    category: "Liveries",
+    comingSoon: true,
+    status: "In progress",
+    image: "coming_soon.jpg",
+    description: "Syrianair Boeing 737 livery for Aerofly FS. In progress!",
     links: []
   },
   {
     name: "Airbus A350 Carbon Livery",
     category: "Liveries",
     comingSoon: true,
+    status: "Delayed",
     image: "coming_soon.jpg",
-    description: "Airbus A350 Carbon Livery for Aerofly FS. Coming soon!",
+    description: "Airbus A350 Carbon Livery for Aerofly FS. This one is delayed, sorry for the wait!",
     links: []
   },
   {
-    name: "Airbus A350 Emirates",
+    name: "Turkish Airlines A330-200",
     category: "Liveries",
     comingSoon: true,
     image: "coming_soon.jpg",
-    description: "Airbus A350 Emirates for Aerofly FS. Coming soon!",
-    links: []
-  },
-  {
-    name: "Finnair A330 (RR) (Fictional)",
-    category: "Liveries",
-    comingSoon: true,
-    image: "coming_soon.jpg",
-    description: "Finnair A330 (RR) fictional livery for Aerofly FS. Coming soon!",
-    links: []
-  },
-  {
-    name: "Turkish Airlines A330",
-    category: "Liveries",
-    comingSoon: true,
-    image: "coming_soon.jpg",
-    description: "Turkish Airlines A330 livery for Aerofly FS. Coming soon!",
+    description: "Turkish Airlines A330-200 livery for Aerofly FS. Coming soon!",
     links: []
   },
   {
@@ -1673,11 +1684,11 @@ const mods = [
     links: []
   },
   {
-    name: "Syrianair A320/B737",
+    name: "Syrianair A320",
     category: "Liveries",
     comingSoon: true,
     image: "coming_soon.jpg",
-    description: "Syrianair A320 and B737 liveries for Aerofly FS. Coming soon!",
+    description: "Syrianair A320 livery for Aerofly FS. Coming soon!",
     links: []
   }
 ];
@@ -1799,6 +1810,9 @@ function renderSidebar() {
   });
 }
 
+// "Delayed" mods get a gold badge instead of the normal colour
+function statusClass(mod) { return mod.status === "Delayed" ? " delayed" : ""; }
+
 function makeCard(mod) {
   const card = el("button", { type: "button" });
   card.className = "item" + (mod.comingSoon ? " soon" : "");
@@ -1807,7 +1821,7 @@ function makeCard(mod) {
     el("div", { className: "name", textContent: mod.name })
   );
   if (mod.comingSoon) {
-    card.append(el("span", { className: "soon-badge", textContent: "Coming soon" }));
+    card.append(el("span", { className: "soon-badge" + statusClass(mod), textContent: mod.status || "Coming soon" }));
   } else {
     if (mod.price) card.append(el("div", { className: "price", textContent: mod.price }));
     if (metaText(mod)) card.append(el("div", { className: "updated", textContent: metaText(mod) }));
@@ -2000,7 +2014,7 @@ function openMod(mod) {
       ])
     ]);
   }
-  body.append(mod.comingSoon ? el("div", { className: "soon-note", textContent: "Coming soon" }) : linksBlock);
+  body.append(mod.comingSoon ? el("div", { className: "soon-note" + statusClass(mod), textContent: mod.status || "Coming soon" }) : linksBlock);
   const star = el("button", { type: "button" });
   const paintStar = () => {
     const on = favs.has(mod.name);
