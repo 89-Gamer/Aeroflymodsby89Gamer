@@ -517,6 +517,21 @@
     white-space: pre-line;
   }
   .notice-box strong { color: var(--gold); letter-spacing: 0.06em; text-transform: uppercase; font-size: 0.85rem; }
+  /* tiny credit text on the bottom left of a picture */
+  .credit-wrap { position: relative; }
+  .credit {
+    position: absolute;
+    left: 10px;
+    bottom: 8px;
+    max-width: 60%;
+    z-index: 2;
+    font-size: 0.64rem;
+    line-height: 1.2;
+    letter-spacing: 0.04em;
+    color: rgba(255, 255, 255, 0.9);
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9), 0 0 8px rgba(0, 0, 0, 0.6);
+    pointer-events: none;
+  }
   .video-cover { position: relative; }
   .play-btn {
     position: absolute;
@@ -1187,6 +1202,7 @@
    image:    the picture file you uploaded to GitHub (exact file name)
    price:    optional. For paid mods, like "€1.99". Leave this line out for free mods.
    version:  the mod's version, like "1.0". Change it when you release an update.
+   credit:   optional. Tiny text on the bottom left of the picture, like "Images: @name".
    status:   optional, for coming soon mods. Shown on the badge instead of "Coming soon",
              like  status: "In progress"  or  status: "Delayed"  (Delayed turns gold).
    comingSoon: add  comingSoon: true  for a mod that isn't out yet. It only shows
@@ -1379,7 +1395,8 @@ const mods = [
     name: "Turkish Airlines A330 (RR)",
     category: "Liveries",
     image: "tk-1.jpg",
-    images: ["tk-1.jpg", "tk-2.jpg","tk-3.jpg","tk-4.mp4],        
+    images: ["tk-1.jpg", "tk-2.jpg", "tk-3.jpg", "tk-4.jpg"],
+    credit: "Images: @AEROFTW",
     updated: "2026-12-17",
     version: "1.0",
     description: "Turkish Airlines A330-300 converted from GE Cf6 to Rolls-Royce Trent 700. THANKS FOR @AEROFTW for the FS4 images! For Aerofly FS4 at the moment. Free!\nDownload the .zip file which is for PC.",
@@ -1945,11 +1962,17 @@ function renderSidebar() {
 // "Delayed" mods get a gold badge instead of the normal colour
 function statusClass(mod) { return mod.status === "Delayed" ? " delayed" : ""; }
 
+// puts the tiny credit text (mod.credit) on the bottom left of a picture
+function withCredit(node, mod) {
+  if (!mod.credit) return node;
+  return el("div", { className: "credit-wrap" }, [node, el("span", { className: "credit", textContent: mod.credit })]);
+}
+
 function makeCard(mod) {
   const card = el("button", { type: "button" });
   card.className = "item" + (mod.comingSoon ? " soon" : "");
   card.append(
-    picture(mod.image, mod.name, mod.iconCover ? "icon-cover" : "", "thumb-fallback"),
+    withCredit(picture(mod.image, mod.name, mod.iconCover ? "icon-cover" : "", "thumb-fallback"), mod),
     el("div", { className: "name", textContent: mod.name })
   );
   if (mod.comingSoon) {
@@ -2163,7 +2186,7 @@ function openMod(mod) {
     renderSidebar();
     renderGrid();
   });
-  modalContent.append((mod.video && youtubeId(mod.video)) ? buildVideoCover(mod) : buildGallery(mod), body);
+  modalContent.append(withCredit((mod.video && youtubeId(mod.video)) ? buildVideoCover(mod) : buildGallery(mod), mod), body);
   if (!mod.comingSoon) modalContent.append(star);
   modal.showModal();
 }
