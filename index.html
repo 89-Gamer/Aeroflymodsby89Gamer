@@ -532,6 +532,10 @@
     text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9), 0 0 8px rgba(0, 0, 0, 0.6);
     pointer-events: none;
   }
+  /* video slide in the picture gallery */
+  .modal-video { object-fit: contain; background: #000; }
+  .gallery.on-video .gallery-dots { bottom: 54px; }
+  .credit-wrap:has(.gallery.on-video) .credit { display: none; }
   .video-cover { position: relative; }
   .play-btn {
     position: absolute;
@@ -1395,7 +1399,7 @@ const mods = [
     name: "Turkish Airlines A330 (RR)",
     category: "Liveries",
     image: "tk-1.jpg",
-    images: ["tk-1.jpg", "tk-2.jpg", "tk-3.jpg", "tk-4.jpg"],
+    images: ["tk-1.jpg", "tk-2.jpg", "tk-3.jpg", "tk-4.mp4"],
     credit: "Images: @AEROFTW",
     updated: "2026-12-17",
     version: "1.0",
@@ -2071,6 +2075,21 @@ function buildVideoCover(mod) {
 
 let galleryStep = null;
 
+// a gallery slide can be a picture or a video file (.mp4, .webm, .mov)
+function isVideoFile(src) { return /\.(mp4|webm|mov|m4v)(\?.*)?$/i.test(src); }
+function slide(src, alt) {
+  if (!isVideoFile(src)) return picture(src, alt, "modal-img", "modal-img-fallback");
+  const v = el("video", { src, controls: true, playsInline: true, preload: "metadata" });
+  v.className = "modal-img modal-video";
+  v.setAttribute("aria-label", alt);
+  v.onerror = () => {
+    const fb = el("div", { textContent: "No video yet" });
+    fb.className = "modal-img-fallback";
+    v.replaceWith(fb);
+  };
+  return v;
+}
+
 function buildGallery(mod) {
   const pics = (mod.images && mod.images.length) ? mod.images : [mod.image];
   if (pics.length < 2) return picture(pics[0], mod.name, "modal-img" + (mod.iconCover ? " icon-cover" : ""), "modal-img-fallback");
@@ -2080,7 +2099,9 @@ function buildGallery(mod) {
   const dots = el("div", { className: "gallery-dots" });
   const show = n => {
     i = (n + pics.length) % pics.length;
-    stage.replaceChildren(picture(pics[i], mod.name + " (" + (i + 1) + " of " + pics.length + ")", "modal-img", "modal-img-fallback"));
+    stage.querySelectorAll("video").forEach(v => v.pause());
+    stage.replaceChildren(slide(pics[i], mod.name + " (" + (i + 1) + " of " + pics.length + ")"));
+    wrap.classList.toggle("on-video", isVideoFile(pics[i]));
     [...dots.children].forEach((d, k) => d.classList.toggle("on", k === i));
   };
   const arrow = (label, text, dir) => {
@@ -2100,7 +2121,7 @@ function buildGallery(mod) {
   wrap.append(stage, arrow("Previous picture", "\u2039", -1), arrow("Next picture", "\u203a", 1), dots);
   // swipe left or right on a phone
   let x0 = null;
-  stage.addEventListener("touchstart", e => { x0 = e.touches[0].clientX; }, { passive: true });
+  stage.addEventListener("touchstart", e => { x0 = e.target.closest("video") ? null : e.touches[0].clientX; }, { passive: true });
   stage.addEventListener("touchend", e => {
     if (x0 === null) return;
     const dx = e.changedTouches[0].clientX - x0;
@@ -2203,7 +2224,7 @@ document.addEventListener("pointermove", e => {
 
 document.getElementById("closeBtn").addEventListener("click", () => modal.close());
 // emptying the pop-up when it closes also stops a playing video
-modal.addEventListener("close", () => modalContent.replaceChildren());
+modal.addEventListener("close", () => { modalContent.querySelectorAll("video").forEach(v => v.pause()); modalContent.replaceChildren(); });
 
 // audio installation guide
 const guideModal = document.getElementById("guideModal");
