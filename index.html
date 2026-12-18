@@ -1095,6 +1095,28 @@
       aspect-ratio: 1 / 1;
       border-radius: 15px;
     }
+    /* FIX: cards with a picture credit wrap the picture in .credit-wrap, so the wrapper
+       (not the img) must take the left column, or the card turns into a tall empty box */
+    .item .credit-wrap {
+      grid-column: 1;
+      grid-row: 1 / -1;
+      width: 100%;
+      align-self: center;
+    }
+    .item .credit-wrap img, .item .credit-wrap .thumb-fallback {
+      grid-column: auto;
+      grid-row: auto;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+    }
+    .item .credit-wrap .credit {
+      left: 6px;
+      bottom: 5px;
+      max-width: calc(100% - 12px);
+      font-size: 0.5rem;
+      line-height: 1.15;
+      letter-spacing: 0.02em;
+    }
     .item .name { grid-column: 2; grid-row: 2; font-size: 1.2rem; padding: 0 30px 0 0;
       display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
     .item .price { grid-column: 2; grid-row: 3; padding: 4px 0 0; }
@@ -1401,10 +1423,11 @@ const mods = [
     image: "tk-1.JPG",
     images: ["tk-1.JPG", "tk-2.JPG", "tk-3.JPG", "tk-4.mp4"],
     credit: "Images: @AEROFTW",
-    updated: "2026-12-17",
-    version: "1.0",
-    description: "Turkish Airlines A330-300 converted from GE Cf6 to Rolls-Royce Trent 700. THANKS FOR @AEROFTW for the FS4 images! For Aerofly FS4 at the moment. Free!\nDownload the .zip file which is for PC.",
+    updated: "2026-12-18",
+    version: "1.1",
+    description: "Turkish Airlines A330-300 converted from GE CF6 to Rolls-Royce Trent 700. Thanks to @AEROFTW for the FS4 images! For Aerofly FS4 and Aerofly FSG. Free!\nThe .tme file is for mobile (FSG) and the .zip file is for PC (FS4).",
     links: [
+      { label: "Download for Mobile (.tme)", url: "tkrra333.tme" },
       { label: "Download for PC (.zip)", url: "tkrra333.zip" }
     ]
   },
